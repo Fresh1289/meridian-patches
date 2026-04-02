@@ -1,0 +1,97 @@
+[
+  {
+    "id": "fix-cmd-spawn-windows",
+    "title": "Windows .cmd spawn fix",
+    "description": "Claude CLI fails to launch on Windows because Meridian passes claude.cmd to Node as a script instead of executing it as a batch wrapper.",
+    "versions": "<=1.3.1",
+    "platform": "win32",
+    "pattern": "@ECHO off.*SyntaxError|Invalid or unexpected token.*cmd",
+    "type": "update",
+    "action": {
+      "targetVersion": "1.3.2",
+      "message": "This issue is fixed in v1.3.2. Click Update to download the latest version."
+    },
+    "severity": "critical",
+    "created": "2026-04-02"
+  },
+  {
+    "id": "fix-cli-not-authenticated",
+    "title": "Claude CLI not authenticated",
+    "description": "Claude Code CLI is installed but not logged in. Agents can't spawn without authentication.",
+    "versions": "*",
+    "platform": "*",
+    "pattern": "Not authenticated|auth status.*failed|EACCES.*claude",
+    "type": "notice",
+    "action": {
+      "message": "Claude CLI is not authenticated. Run this command in your terminal, then restart Meridian:",
+      "command": "claude auth login"
+    },
+    "severity": "critical",
+    "created": "2026-04-02"
+  },
+  {
+    "id": "fix-cli-not-found",
+    "title": "Claude CLI not installed",
+    "description": "Claude Code CLI binary not found in PATH. Must be installed via npm.",
+    "versions": "*",
+    "platform": "*",
+    "pattern": "ENOENT.*claude|command not found.*claude|claude.*not found",
+    "type": "notice",
+    "action": {
+      "message": "Claude CLI not found. Install it with npm, then restart Meridian:",
+      "command": "npm install -g @anthropic-ai/claude-code && claude auth login"
+    },
+    "severity": "critical",
+    "created": "2026-04-02"
+  },
+  {
+    "id": "fix-db-corrupt",
+    "title": "Database corruption recovery",
+    "description": "SQLite database file is corrupted. Delete and let Meridian recreate it on next launch.",
+    "versions": "*",
+    "platform": "*",
+    "pattern": "SQLITE_CORRUPT|database disk image is malformed|SQLITE_NOTADB",
+    "type": "config",
+    "action": {
+      "message": "Database corrupted. Click Apply to reset the database. Your projects will be re-detected on next launch.",
+      "deletePaths": ["meridian.db", "meridian.db-wal", "meridian.db-shm"],
+      "restartRequired": true
+    },
+    "severity": "high",
+    "created": "2026-04-02"
+  },
+  {
+    "id": "fix-rate-limit",
+    "title": "API rate limit exceeded",
+    "description": "Too many concurrent agent requests hitting Anthropic's rate limits.",
+    "versions": "*",
+    "platform": "*",
+    "pattern": "rate.?limit|429|too many requests|overloaded",
+    "type": "config",
+    "action": {
+      "message": "You're hitting API rate limits. Reducing concurrent agents to 3 should help.",
+      "configOverride": {
+        "maxConcurrentAgents": 3
+      }
+    },
+    "severity": "medium",
+    "created": "2026-04-02"
+  },
+  {
+    "id": "fix-memory-exhaustion",
+    "title": "Out of memory",
+    "description": "Too many agents consuming system memory. Reduce agent count.",
+    "versions": "*",
+    "platform": "*",
+    "pattern": "ENOMEM|heap out of memory|JavaScript heap|allocation failed",
+    "type": "config",
+    "action": {
+      "message": "System is running out of memory. Reducing max agents to 5.",
+      "configOverride": {
+        "maxAgents": 5
+      }
+    },
+    "severity": "high",
+    "created": "2026-04-02"
+  }
+]
